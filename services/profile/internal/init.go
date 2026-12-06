@@ -26,6 +26,7 @@ import (
 	"profile/internal/application/usecase"
 	"profile/internal/infrastructure/gateway"
 	"profile/internal/infrastructure/storage"
+	"profile/internal/pkg/circuit"
 	"profile/internal/pkg/closer"
 	"profile/internal/pkg/connector/postgres"
 	"profile/internal/pkg/grpc/intercept"
@@ -33,6 +34,7 @@ import (
 	"profile/internal/pkg/healthcheck"
 	echoV1 "profile/internal/pkg/pb/profile/echo/v1"
 	businessV1 "profile/internal/pkg/pb/profile/profile/v1"
+	"profile/internal/pkg/requesttimeout"
 )
 
 func (a *App) initControllers(_ context.Context) error {
@@ -158,7 +160,11 @@ func (a *App) initGrpcConn(_ context.Context) error {
 		var err error
 
 		conn, err := grpc.NewClient(address,
-			grpc.WithTransportCredentials(insecure.NewCredentials()))
+			grpc.WithTransportCredentials(insecure.NewCredentials()),
+			grpc.WithChainUnaryInterceptor(
+				circuit.NewCircuitBreaker(config.Instance().Circuit).UnaryClientInterceptor(),
+				requesttimeout.NewRequestTimeout(config.Instance().ExternalTimeouts).UnaryClientInterceptor(),
+			))
 
 		if err != nil {
 			return fmt.Errorf(

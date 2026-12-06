@@ -9,6 +9,7 @@ require (
 	github.com/not-for-prod/clay v0.3.0
 	github.com/samber/lo v1.52.0
 	github.com/samber/mo v1.17.0
+	github.com/sony/gobreaker/v2 v2.4.0
 	google.golang.org/grpc v1.75.1
 	google.golang.org/protobuf v1.36.10
 )

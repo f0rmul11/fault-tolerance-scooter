@@ -7,6 +7,9 @@ import (
 	"sync"
 
 	"github.com/ilyakaznacheev/cleanenv"
+
+	"profile/internal/pkg/circuit"
+	rt "profile/internal/pkg/requesttimeout"
 )
 
 var (
@@ -26,13 +29,15 @@ func Instance() *Config {
 }
 
 type Config struct {
-	TargetOverrides map[string]string `yaml:"-" env:"SERVICE_TARGETS"`
-	Postgres        Postgres          `yaml:"postgres"`
-	PostgresDSN     string            `yaml:"postgres_dsn" env:"POSTGRES_DSN"`
-	Targets         map[string]string `yaml:"service"`
-	GrpcServer      GrpcServer        `yaml:"grpc_server"`
-	HttpServer      HttpServer        `yaml:"http_server"`
-	Graceful        Graceful          `yaml:"graceful"`
+	TargetOverrides  map[string]string `yaml:"-" env:"SERVICE_TARGETS"`
+	Postgres         Postgres          `yaml:"postgres"`
+	PostgresDSN      string            `yaml:"postgres_dsn" env:"POSTGRES_DSN"`
+	Targets          map[string]string `yaml:"service"`
+	GrpcServer       GrpcServer        `yaml:"grpc_server"`
+	HttpServer       HttpServer        `yaml:"http_server"`
+	Graceful         Graceful          `yaml:"graceful"`
+	Circuit          circuit.Config    `yaml:"circuit"`
+	ExternalTimeouts rt.Config         `yaml:"external_timeouts"`
 }
 
 // Read загружает конфигурацию из YAML и применяет переменные окружения.

@@ -2,6 +2,8 @@ package pricing
 
 import (
 	"context"
+	"errors"
+	"fmt"
 
 	"github.com/gofrs/uuid"
 	"google.golang.org/grpc"
@@ -10,6 +12,8 @@ import (
 	"profile/internal/pkg/grpc/intercept"
 	pb "profile/internal/pkg/pb/external/pricing/pricing/v1"
 )
+
+var ErrPricingUnavailable = errors.New("pricing is unavailable")
 
 type ExternalClient pb.PricingServiceClient
 
@@ -31,7 +35,7 @@ func (c *Client) CompletedTripsCount(ctx context.Context, userID uuid.UUID) (int
 		UserId: userID.String(),
 	}, grpc.Trailer(&trailers))
 	if err != nil {
-		return 0, intercept.FromRPC(err, trailers)
+		return 0, fmt.Errorf("%w: %w", ErrPricingUnavailable, intercept.FromRPC(err, trailers))
 	}
 	return response.GetCount(), nil
 }

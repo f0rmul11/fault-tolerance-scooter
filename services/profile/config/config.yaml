@@ -21,3 +21,26 @@ postgres:
   min_connections: 0
   max_idle_connections: 0
   max_conn_lifetime: 1h
+
+circuit:
+  __default__:
+    enabled: false
+    separate_circuit_per_handler_enabled: true
+  handlers:
+    - method: /pricing.pricing.v1.PricingService/GetCompletedTripsCount
+      enabled: true
+      max_requests: 2 # двух успешных запросов хватит, чтобы закрыть CB
+      timeout: 5s # дадим на восстановление 5s
+      interval: 20s
+      bucket_period: 5s
+      threshold_consecutive: 10
+      threshold_percentage: 20
+      failure_codes: [Unavailable, DeadlineExceeded]
+
+
+external_timeouts:
+  default_timeout: 5s
+  handlers:
+    - method: /pricing.pricing.v1.PricingService/GetCompletedTripsCount
+      timeout: 200ms
+      enabled: true
